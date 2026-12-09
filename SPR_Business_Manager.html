@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPR Business Account Manager</title>
+<style>
+:root{--bg:#090909;--panel:#171717;--red:#e32636;--muted:#aaa;--line:#333;--green:#20c779}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f5;font:15px Arial,sans-serif}
+header{padding:20px;background:linear-gradient(120deg,#210509,#111);border-bottom:2px solid var(--red)}
+header h1{margin:0;font-size:23px}header p{margin:7px 0 0;color:#ccc}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#111;position:sticky;top:0;z-index:2}
+button,.btn{background:var(--red);border:0;color:white;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:bold}
+nav button{background:#292929}nav button.active{background:var(--red)}
+main{max-width:1100px;margin:auto;padding:16px}.page{display:none}.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card small{color:var(--muted)}.amount{font-size:25px;font-weight:bold;margin-top:8px}
+.green{color:var(--green)}.red{color:#ff6673}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+label{display:block;color:#ccc;font-size:13px}input,select,textarea{width:100%;padding:11px;margin-top:6px;background:#090909;color:white;border:1px solid #444;border-radius:7px}
+.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse;min-width:600px}th,td{padding:10px;border-bottom:1px solid #333;text-align:left}th{color:#ff929a}
+.tablewrap{overflow:auto}.muted{color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.secondary{background:#444}.danger{background:#8f1824}.notice{color:#ffc7cc;font-size:13px;line-height:1.5}
+@media(max-width:600px){header h1{font-size:19px}main{padding:10px}nav button{flex:1}}
+</style></head>
+<body>
+<header><h1>SPR BUSINESS ACCOUNT MANAGER</h1><p>Business • Xerox & Printing • e-Sevai • Daily Accounts</p></header>
+<nav>
+<button class="active" onclick="show('dashboard',this)">Dashboard</button>
+<button onclick="show('entry',this)">New Entry</button>
+<button onclick="show('xerox',this)">Xerox / Printing</button>
+<button onclick="show('esevai',this)">e-Sevai</button>
+<button onclick="show('reports',this)">Reports</button>
+<button onclick="show('backup',this)">Backup</button>
+</nav>
+<main>
+<section id="dashboard" class="page active">
+<h2>Dashboard</h2><div class="cards">
+<div class="card"><small>Total Income</small><div class="amount green" id="incomeTotal">₹0.00</div></div>
+<div class="card"><small>Total Expense</small><div class="amount red" id="expenseTotal">₹0.00</div></div>
+<div class="card"><small>Profit / Balance</small><div class="amount" id="profitTotal">₹0.00</div></div>
+<div class="card"><small>Total Entries</small><div class="amount" id="entryCount">0</div></div></div>
+<div class="panel"><h3>Recent Transactions</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Details</th><th>Type</th><th>Amount</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
+</section>
+<section id="entry" class="page"><h2>New Account Entry</h2><div class="panel">
+<form id="entryForm">
+<label>Date & Time<input id="date" type="datetime-local" required></label>
+<label>Entry Type<select id="type"><option value="income">Income</option><option value="expense">Expense</option></select></label>
+<label>Customer / Description<input id="customer" placeholder="Customer name or details" required></label>
+<label>Category<select id="category"><option>General</option><option>Xerox</option><option>Printing</option><option>e-Sevai</option><option>Other</option></select></label>
+<label>Bill Amount (₹)<input id="bill" type="number" min="0" step=".01" value="0"></label>
+<label>Amount Received / Paid (₹)<input id="paid" type="number" min="0" step=".01" value="0" required></label>
+<label>Payment Mode<select id="mode"><option>Cash</option><option>GPay 1</option><option>GPay 2</option><option>Other</option></select></label>
+<label>Notes<input id="notes" placeholder="Optional notes"></label>
+<div class="wide muted" id="balancePreview">Customer balance: ₹0.00</div>
+<div class="wide"><button type="submit">Save Entry</button></div>
+</form></div></section>
+<section id="xerox" class="page"><h2>Xerox & Printing Calculator</h2><div class="panel"><form id="printForm">
+<label>Service<select id="service"><option value="1">Single page Xerox – ₹1</option><option value="3">Front & Back – ₹3</option><option value="5">B&W Printout – ₹5</option><option value="10">Colour Printout – ₹10</option></select></label>
+<label>Quantity<input id="qty" type="number" min="1" value="1"></label>
+<label>Bill Amount (₹)<input id="printBill" readonly></label><label>Amount Received (₹)<input id="printPaid" type="number" min="0" step=".01" value="0"></label>
+<div class="wide" id="printBalance" class="muted">Balance: ₹0.00</div><div class="wide"><button type="button" onclick="savePrint()">Save Xerox / Printing Entry</button></div>
+</form><p class="notice">Rates: Single page ₹1 • Front & back ₹3 • B&W ₹5 • Colour ₹10.</p></div></section>
+<section id="esevai" class="page"><h2>e-Sevai Work Entry</h2><div class="panel"><form id="esevaiForm">
+<label>Date & Time<input id="edate" type="datetime-local" required></label><label>Customer Name<input id="ename" required></label>
+<label>Application / Work<input id="ework" placeholder="Certificate, application, etc." required></label>
+<label>Service Charge (₹)<input id="ebill" type="number" min="0" step=".01" required></label>
+<label>Amount Received (₹)<input id="epaid" type="number" min="0" step=".01" value="0" required></label>
+<label>Payment Mode<select id="emode"><option>Cash</option><option>GPay 1</option><option>GPay 2</option></select></label>
+<div class="wide" id="ebalance">Balance: ₹0.00</div><div class="wide"><button type="submit">Save e-Sevai Entry</button></div></form></div></section>
+<section id="reports" class="page"><h2>Reports</h2><div class="panel"><div class="actions"><label>From<input type="date" id="from"></label><label>To<input type="date" id="to"></label><button onclick="renderReport()">Filter</button><button onclick="downloadCSV()">Download Excel / CSV</button><button class="secondary" onclick="window.print()">Print / Save PDF</button></div><div class="tablewrap"><table><thead><tr><th>Date & Time</th><th>Customer / Details</th><th>Category</th><th>Bill</th><th>Received / Paid</th><th>Balance</th><th>Mode</th></tr></thead><tbody id="reportRows"></tbody></table></div></div></section>
+<section id="backup" class="page"><h2>Data Backup & Restore</h2><div class="panel"><p>Your entries are saved in this browser on this device.</p><div class="actions"><button onclick="backup()">Download Backup</button><label class="btn secondary">Restore Backup<input type="file" accept=".json,application/json" onchange="restore(event)" hidden></label><button class="danger" onclick="clearAll()">Delete All Data</button></div><p class="notice">Important: Browser storage is local to this device. It does not automatically sync between your phone and laptop. Download backups regularly.</p></div></section>
+</main>
+<script>
+const KEY='spr_business_entries_v1';let entries=JSON.parse(localStorage.getItem(KEY)||'[]');
+const $=id=>document.getElementById(id), money=n=>'₹'+Number(n||0).toFixed(2);
+function save(){localStorage.setItem(KEY,JSON.stringify(entries));refresh()}
+function show(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');if(id==='reports')renderReport()}
+function totals(){let inc=entries.filter(x=>x.type==='income').reduce((s,x)=>s+Number(x.paid),0),exp=entries.filter(x=>x.type==='expense').reduce((s,x)=>s+Number(x.paid),0);return{inc,exp,profit:inc-exp}}
+function refresh(){let t=totals();$('incomeTotal').textContent=money(t.inc);$('expenseTotal').textContent=money(t.exp);$('profitTotal').textContent=money(t.profit);$('entryCount').textContent=entries.length;
+$('recentRows').innerHTML=entries.slice().reverse().slice(0,8).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.customer)}</td><td>${x.type}</td><td>${money(x.paid)}</td></tr>`).join('')||'<tr><td colspan="4">No entries yet</td></tr>'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function localDate(){let d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+$('date').value=localDate();$('edate').value=localDate();
+function preview(billId,paidId,outId){let b=Number($(billId).value||0),p=Number($(paidId).value||0);$(outId).textContent='Customer balance: '+money(Math.max(0,b-p))+(p>b?' (Advance: '+money(p-b)+')':'')}
+['bill','paid'].forEach(id=>$(id).addEventListener('input',()=>preview('bill','paid','balancePreview')));
+['ebill','epaid'].forEach(id=>$(id).addEventListener('input',()=>preview('ebill','epaid','ebalance')));
+function add(x){entries.push({...x,id:Date.now()+Math.random()});save();alert('Entry saved successfully')}
+$('entryForm').onsubmit=e=>{e.preventDefault();add({date:$('date').value.replace('T',' '),type:$('type').value,customer:$('customer').value,category:$('category').value,bill:+$('bill').value,paid:+$('paid').value,mode:$('mode').value,notes:$('notes').value}) ;e.target.reset();$('date').value=localDate();$('bill').value=0;$('paid').value=0};
+function printCalc(){let b=Number($('service').value)*Math.max(1,Number($('qty').value||1));$('printBill').value=b.toFixed(2);let p=Number($('printPaid').value||0);$('printBalance').textContent='Balance: '+money(Math.max(0,b-p))+(p>b?' • Advance: '+money(p-b):'')}
+['service','qty','printPaid'].forEach(id=>$(id).addEventListener('input',printCalc));printCalc();
+function savePrint(){let bill=Number($('printBill').value),paid=Number($('printPaid').value||0);add({date:localDate().replace('T',' '),type:'income',customer:'Xerox / Printing',category:'Xerox / Printing',bill,paid,mode:'Cash',notes:$('service').selectedOptions[0].text+' × '+$('qty').value});$('printPaid').value=0;printCalc()}
+$('esevaiForm').onsubmit=e=>{e.preventDefault();add({date:$('edate').value.replace('T',' '),type:'income',customer:$('ename').value+' - '+$('ework').value,category:'e-Sevai',bill:+$('ebill').value,paid:+$('epaid').value,mode:$('emode').value,notes:'e-Sevai work'});e.target.reset();$('edate').value=localDate();$('epaid').value=0};
+function filtered(){let a=$('from').value,b=$('to').value;return entries.filter(x=>(!a||x.date.slice(0,10)>=a)&&(!b||x.date.slice(0,10)<=b))}
+function renderReport(){$('reportRows').innerHTML=filtered().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.customer)}</td><td>${esc(x.category)}</td><td>${money(x.bill)}</td><td>${money(x.paid)}</td><td>${money(Math.max(0,x.bill-x.paid))}</td><td>${esc(x.mode)}</td></tr>`).join('')||'<tr><td colspan="7">No matching entries</td></tr>'}
+function downloadCSV(){let rows=[['Date & Time','Customer / Details','Type','Category','Bill','Received / Paid','Balance','Mode','Notes'],...filtered().map(x=>[x.date,x.customer,x.type,x.category,x.bill,x.paid,Math.max(0,x.bill-x.paid),x.mode,x.notes])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='SPR_Business_Report.csv';a.click();URL.revokeObjectURL(a.href)}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(entries,null,2)],{type:'application/json'}));a.download='SPR_Business_Backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d))throw Error();entries=d;save();alert('Backup restored')}catch{alert('Invalid backup file')}};r.readAsText(f)}
+function clearAll(){if(confirm('Delete all saved entries permanently?')){entries=[];save()}}
+refresh();
+</script></body></html>
